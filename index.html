@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}VM Dashboard - VM Manager{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Virtual Machine Dashboard</h2>
+    <p>Manage your virtual machines from this lightweight web interface.</p>
+    
+    {% if not vms %}
+    <div class="alert alert-info" style="background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; margin-top: 2rem;">
+        <strong>No VMs Found</strong><br>
+        Get started by creating your first virtual machine.
+        <br><br>
+        <a href="/create" class="btn">Create Your First VM</a>
+    </div>
+    {% else %}
+    <div style="margin: 2rem 0;">
+        <a href="/create" class="btn btn-success">+ Create New VM</a>
+    </div>
+    
+    <div class="vm-grid">
+        {% for vm_id, vm in vms.items() %}
+        <div class="vm-card">
+            <h3>{{ vm.name }}</h3>
+            
+            <div class="vm-info">
+                <div><strong>Status:</strong> 
+                    <span id="status-{{ vm_id }}" class="status status-{{ vm.status }}">{{ vm.status }}</span>
+                </div>
+                <div><strong>OS:</strong> {{ vm.os_type }}</div>
+                <div><strong>CPU:</strong> {{ vm.cpu_cores }} cores 
+                    <span id="cpu-{{ vm_id }}" class="metric">{{ vm.get('cpu_percent', 0) }}%</span>
+                </div>
+                <div><strong>Memory:</strong> {{ vm.memory_mb }} MB
+                    <span id="memory-{{ vm_id }}" class="metric">{{ vm.get('memory_percent', 0) }}%</span>
+                </div>
+                <div><strong>Disk:</strong> {{ vm.disk_gb }} GB</div>
+                {% if vm.pid %}
+                <div><strong>PID:</strong> {{ vm.pid }}</div>
+                <div><strong>Uptime:</strong> <span id="uptime-{{ vm_id }}">{{ "%.1f"|format(vm.get('uptime', 0)/60) }} min</span></div>
+                {% endif %}
+            </div>
+            
+            <div class="vm-actions">
+                {% if vm.status == 'stopped' %}
+                <button onclick="vmAction('{{ vm_id }}', 'start')" class="btn btn-success">Start</button>
+                {% else %}
+                <button onclick="vmAction('{{ vm_id }}', 'stop')" class="btn btn-warning">Stop</button>
+                <button onclick="vmAction('{{ vm_id }}', 'restart')" class="btn">Restart</button>
+                {% endif %}
+                
+                <button onclick="showVMDetails('{{ vm_id }}')" class="btn">Details</button>
+                <button onclick="if(confirm('Delete VM {{ vm.name }}? This cannot be undone.')) vmAction('{{ vm_id }}', 'delete')" 
+                        class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>System Information</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div>
+            <strong>Total VMs:</strong> {{ vms|length }}
+        </div>
+        <div>
+            <strong>Running:</strong> 
+            {{ vms.values()|selectattr('status', 'equalto', 'running')|list|length }}
+        </div>
+        <div>
+            <strong>Stopped:</strong> 
+            {{ vms.values()|selectattr('status', 'equalto', 'stopped')|list|length }}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Quick Actions</h3>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/create" class="btn btn-success">Create VM</a>
+        <button onclick="location.reload()" class="btn">Refresh</button>
+        <button onclick="refreshStatus()" class="btn">Update Status</button>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Usage Tips</h3>
+    <ul style="list-style-type: disc; margin-left: 2rem; line-height: 1.6;">
+        <li><strong>Start/Stop:</strong> Use the action buttons to control VM lifecycle</li>
+        <li><strong>Monitor:</strong> Status updates automatically every 5 seconds</li>
+        <li><strong>Resource Usage:</strong> VMs run with minimal display to save resources</li>
+        <li><strong>Delete:</strong> Permanently removes VM and disk files</li>
+        <li><strong>Performance:</strong> This web interface is optimized for Replit's environment</li>
+    </ul>
+</div>
+{% endblock %}

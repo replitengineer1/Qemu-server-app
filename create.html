@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Create VM - VM Manager{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Create New Virtual Machine</h2>
+    
+    {% if error %}
+    <div class="alert alert-error">
+        <strong>Error:</strong> {{ error }}
+    </div>
+    {% endif %}
+    
+    <form method="POST" action="/create">
+        <div class="form-group">
+            <label for="name">VM Name</label>
+            <input type="text" id="name" name="name" required 
+                   placeholder="Enter a name for your VM (e.g., Ubuntu-Server)">
+        </div>
+        
+        <div class="form-group">
+            <label for="os_type">Operating System Type</label>
+            <select id="os_type" name="os_type" required>
+                <option value="">Select OS Type</option>
+                <option value="ubuntu">Ubuntu Linux</option>
+                <option value="debian">Debian Linux</option>
+                <option value="centos">CentOS Linux</option>
+                <option value="fedora">Fedora Linux</option>
+                <option value="windows">Windows</option>
+                <option value="freebsd">FreeBSD</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="cpu_cores">CPU Cores</label>
+            <select id="cpu_cores" name="cpu_cores" required>
+                <option value="1">1 Core (Minimal)</option>
+                <option value="2" selected>2 Cores (Recommended)</option>
+                <option value="4">4 Cores (High Performance)</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="memory_mb">Memory (RAM)</label>
+            <select id="memory_mb" name="memory_mb" required>
+                <option value="512">512 MB (Very Light)</option>
+                <option value="1024" selected>1 GB (Light Usage)</option>
+                <option value="2048">2 GB (Moderate Usage)</option>
+                <option value="4096">4 GB (Heavy Usage)</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="disk_gb">Disk Size</label>
+            <select id="disk_gb" name="disk_gb" required>
+                <option value="8">8 GB (Minimal)</option>
+                <option value="16">16 GB (Small Projects)</option>
+                <option value="32" selected>32 GB (Recommended)</option>
+                <option value="64">64 GB (Large Projects)</option>
+            </select>
+        </div>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">Create Virtual Machine</button>
+            <a href="/" class="btn">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Configuration Guidelines</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+        <div>
+            <h4>💻 CPU Cores</h4>
+            <ul style="list-style-type: disc; margin-left: 1rem; line-height: 1.5;">
+                <li><strong>1 Core:</strong> Basic operations, minimal workload</li>
+                <li><strong>2 Cores:</strong> General purpose, recommended for most tasks</li>
+                <li><strong>4 Cores:</strong> Heavy workloads, development environments</li>
+            </ul>
+        </div>
+        
+        <div>
+            <h4>🧠 Memory (RAM)</h4>
+            <ul style="list-style-type: disc; margin-left: 1rem; line-height: 1.5;">
+                <li><strong>512 MB:</strong> Very basic Linux systems</li>
+                <li><strong>1 GB:</strong> Light desktop environments</li>
+                <li><strong>2+ GB:</strong> Modern operating systems</li>
+            </ul>
+        </div>
+        
+        <div>
+            <h4>💾 Disk Size</h4>
+            <ul style="list-style-type: disc; margin-left: 1rem; line-height: 1.5;">
+                <li><strong>8 GB:</strong> Minimal OS installation</li>
+                <li><strong>16-32 GB:</strong> OS + applications</li>
+                <li><strong>64+ GB:</strong> Development, multiple applications</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>⚠️ Important Notes</h3>
+    <div style="background: #fff3cd; padding: 1rem; border-radius: 4px; border-left: 4px solid #ffc107;">
+        <ul style="list-style-type: disc; margin-left: 1rem; line-height: 1.6;">
+            <li><strong>No ISO Required:</strong> VMs are created with empty disks - you'll need to install an OS manually</li>
+            <li><strong>Network Access:</strong> VMs have basic network connectivity for downloading OS installers</li>
+            <li><strong>Display:</strong> VMs run headless (no display) to optimize performance in Replit</li>
+            <li><strong>Resource Usage:</strong> Keep resource allocation moderate to prevent system overload</li>
+            <li><strong>Persistence:</strong> VM data is saved and persists between sessions</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
